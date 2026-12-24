@@ -3,213 +3,683 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Employee Salary Calculator built with HTML5, CSS3, and Vanilla JavaScript for Adixa Tech Solutions.">
-  <title>Employee Salary Calculator | Adixa Tech Solutions</title>
+  <meta name="description" content="Adixa Payroll — Multi-section Employee Management & Salary Calculator built with HTML5, CSS3, and Vanilla JavaScript.">
+  <title>Adixa Payroll | Employee Management &amp; Salary Calculator</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="app-header">
-      <div class="header-inner">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-              <path d="M8 9h8"></path>
-              <path d="M8 13h4"></path>
-              <path d="M14 15.5l1.5 1.5L18 14"></path>
-            </svg>
-          </div>
-          <div class="brand-text">
-            <div class="brand-title-row">
-              <h1 class="brand-title">Employee Salary Calculator</h1>
-              <span class="brand-badge">Adixa Payroll</span>
-            </div>
-            <p class="brand-subtitle">Manage employee records and monitor payroll.</p>
-          </div>
-        </div>
-        <button type="button" id="open-add-modal-btn" class="btn btn-primary btn-add-header">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14"></path>
+  <div class="app-layout">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+            <path d="M8 9h8"></path>
+            <path d="M8 13h4"></path>
+            <path d="M14 15.5l1.5 1.5L18 14"></path>
           </svg>
-          <span>Add Employee</span>
-        </button>
-      </div>
-    </header>
-
-    <main class="main-content">
-      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden>
-        <div class="status-banner-content">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="status-banner-text"></span>
         </div>
-        <button type="button" id="status-banner-close" class="status-close" aria-label="Dismiss notification">&times;</button>
+        <div>
+          <p class="sidebar-brand-name">Adixa Payroll</p>
+          <p class="sidebar-brand-sub">HR &amp; Salary Suite</p>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close navigation">&times;</button>
       </div>
 
-      <section class="summary-section" aria-label="Payroll summary">
-        <article class="summary-card">
-          <div class="summary-card-top">
-            <p class="summary-label">Total Employees</p>
-            <div class="summary-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <nav class="sidebar-nav">
+        <p class="nav-group-label">Main Menu</p>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item is-active" data-nav="dashboard" aria-current="page">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+              </svg>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="employees">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
                 <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
-            </div>
-          </div>
-          <p id="total-employees" class="summary-value">0</p>
-          <p class="summary-hint">All active records in payroll</p>
-        </article>
-
-        <article class="summary-card summary-card-accent">
-          <div class="summary-card-top">
-            <p class="summary-label">Total Salary Payable</p>
-            <div class="summary-icon summary-icon-accent" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <span>Employees</span>
+              <span id="nav-active-count" class="nav-badge">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="payroll">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 3h12"></path>
                 <path d="M6 8h12"></path>
                 <path d="M6 13l8.5 8"></path>
                 <path d="M6 13h3a4 4 0 0 0 0-8"></path>
               </svg>
-            </div>
-          </div>
-          <p id="total-salary-payable" class="summary-value">₹0</p>
-          <p class="summary-hint">Combined net salary across all employees</p>
-        </article>
-      </section>
+              <span>Payroll</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="analytics">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path>
+                <path d="M7 16v-5"></path>
+                <path d="M12 16V8"></path>
+                <path d="M17 16v-3"></path>
+              </svg>
+              <span>Salary Analytics</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="history">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              <span>Employee History</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="audit">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6"></path>
+                <path d="M8 13h8"></path>
+                <path d="M8 17h5"></path>
+              </svg>
+              <span>Audit Logs</span>
+              <span id="nav-audit-count" class="nav-badge">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="archived">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+                <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+                <path d="M10 12h4"></path>
+              </svg>
+              <span>Archived Employees</span>
+              <span id="nav-archived-count" class="nav-badge">0</span>
+            </button>
+          </li>
+        </ul>
 
-      <section class="workspace-panel" aria-label="Employee Directory">
-        <div class="workspace-header">
-          <div>
-            <h2 class="workspace-title">Employee Directory</h2>
-            <p id="results-count" class="results-count">Showing 0 of 0 employees</p>
-          </div>
-          <button type="button" id="clear-filters-btn" class="btn btn-ghost" hidden>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-              <path d="M3 3v5h5"></path>
+        <p class="nav-group-label nav-group-system">System</p>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-nav="settings">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>Settings</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-footer-title">Local Mode · INR (₹)</p>
+        <p class="sidebar-footer-sub">Stored in browser localStorage</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 6h18M3 12h18M3 18h18"></path>
             </svg>
-            <span>Clear Filters</span>
+          </button>
+          <div>
+            <p class="breadcrumb">
+              <span>Adixa Payroll</span>
+              <span aria-hidden="true">/</span>
+              <strong id="breadcrumb-current">Dashboard</strong>
+            </p>
+            <h1 id="page-title" class="page-title">Dashboard</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="open-add-modal-btn" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>Add Employee</span>
           </button>
         </div>
+      </header>
 
-        <div class="controls-bar">
-          <div class="control-group search-group">
-            <label for="search-input" class="control-label">Search Employee</label>
-            <div class="search-input-wrap">
-              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="M21 21l-4.35-4.35"></path>
-              </svg>
-              <input
-                type="search"
-                id="search-input"
-                class="control-input search-input"
-                placeholder="Search by employee name..."
-                autocomplete="off"
-              >
-            </div>
+      <main class="main-content">
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden>
+          <div class="status-banner-content">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-banner-text"></span>
           </div>
-
-          <div class="control-group filter-group">
-            <label for="salary-filter" class="control-label">Salary Range (Net)</label>
-            <select id="salary-filter" class="control-input control-select">
-              <option value="all">All</option>
-              <option value="below-25000">Below ₹25,000</option>
-              <option value="25000-30000">₹25,000–₹30,000</option>
-              <option value="above-30000">Above ₹30,000</option>
-              <option value="custom">Custom Range</option>
-            </select>
-          </div>
-
-          <div class="control-group sort-group">
-            <label for="sort-select" class="control-label">Sort By</label>
-            <select id="sort-select" class="control-input control-select">
-              <option value="default">Default Order</option>
-              <option value="name-asc">Name: A to Z</option>
-              <option value="name-desc">Name: Z to A</option>
-              <option value="net-asc">Net Salary: Low to High</option>
-              <option value="net-desc">Net Salary: High to Low</option>
-            </select>
-          </div>
+          <button type="button" id="status-banner-close" class="status-close" aria-label="Dismiss notification">&times;</button>
         </div>
 
-        <div id="custom-range-panel" class="custom-range-panel" hidden>
-          <div class="custom-range-fields">
-            <div class="control-group range-field">
-              <label for="custom-min-salary" class="control-label">Minimum Net Salary (₹)</label>
-              <input
-                type="number"
-                id="custom-min-salary"
-                class="control-input"
-                placeholder="e.g. 20000"
-                min="0"
-                step="any"
-              >
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="page-view" aria-label="Dashboard overview">
+          <p class="view-intro">Live overview calculated from active employee records.</p>
+
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card">
+              <p class="kpi-label">Total Active Employees</p>
+              <p id="dash-total-employees" class="kpi-value">0</p>
+              <p class="kpi-meta">Included in payroll</p>
+            </article>
+            <article class="kpi-card kpi-card-accent">
+              <p class="kpi-label">Total Net Payroll</p>
+              <p id="dash-total-payroll" class="kpi-value">₹0</p>
+              <p class="kpi-meta">Combined net salary</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Average Net Salary</p>
+              <p id="dash-avg-salary" class="kpi-value">₹0</p>
+              <p class="kpi-meta">Per active employee</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Total Deductions</p>
+              <p id="dash-total-deductions" class="kpi-value kpi-value-danger">₹0</p>
+              <p class="kpi-meta">Across active employees</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid-2">
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Salary Distribution</h2>
+                <span class="panel-subtitle">Net salary ranges</span>
+              </div>
+              <div id="dash-distribution-chart" class="dist-chart"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Payroll Composition</h2>
+                <span class="panel-subtitle">Basic, allowances &amp; deductions</span>
+              </div>
+              <div id="dash-composition-chart" class="composition-wrap"></div>
+            </article>
+          </div>
+
+          <article class="panel quick-actions-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Quick Actions</h2>
+              <span class="panel-subtitle">Common workflows</span>
             </div>
-            <span class="range-separator" aria-hidden="true">to</span>
-            <div class="control-group range-field">
-              <label for="custom-max-salary" class="control-label">Maximum Net Salary (₹)</label>
-              <input
-                type="number"
-                id="custom-max-salary"
-                class="control-input"
-                placeholder="e.g. 35000"
-                min="0"
-                step="any"
-              >
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action-btn" data-quick-action="add">
+                <span class="quick-action-title">+ Add Employee</span>
+                <span class="quick-action-desc">Create a new payroll record</span>
+              </button>
+              <button type="button" class="quick-action-btn" data-nav-jump="employees">
+                <span class="quick-action-title">View Employees</span>
+                <span class="quick-action-desc">Search, filter, edit &amp; archive</span>
+              </button>
+              <button type="button" class="quick-action-btn" data-nav-jump="payroll">
+                <span class="quick-action-title">View Payroll</span>
+                <span class="quick-action-desc">Component-wise salary breakdown</span>
+              </button>
+              <button type="button" class="quick-action-btn" data-nav-jump="audit">
+                <span class="quick-action-title">View Audit Logs</span>
+                <span class="quick-action-desc">Inspect recorded change history</span>
+              </button>
+            </div>
+          </article>
+
+          <div class="dashboard-grid-2">
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Recently Updated Employees</h2>
+                <button type="button" class="link-btn" data-nav-jump="employees">View all</button>
+              </div>
+              <ul id="dash-recent-employees" class="compact-list"></ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Recent Activity</h2>
+                <button type="button" class="link-btn" data-nav-jump="audit">View logs</button>
+              </div>
+              <ul id="dash-recent-activity" class="compact-list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: EMPLOYEES -->
+        <section id="view-employees" class="page-view" aria-label="Employee Directory" hidden>
+          <p class="view-intro">Manage active employee records, search, filter by net salary, and inspect profiles.</p>
+
+          <div class="panel panel-flush">
+            <div class="workspace-header">
+              <div>
+                <h2 class="panel-title">Active Employee Directory</h2>
+                <p id="results-count" class="results-count">Showing 0 of 0 employees</p>
+              </div>
+              <button type="button" id="clear-filters-btn" class="btn btn-ghost" hidden>Clear Filters</button>
+            </div>
+
+            <div class="controls-bar">
+              <div class="control-group search-group">
+                <label for="search-input" class="control-label">Search Employee</label>
+                <div class="search-input-wrap">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+                  </svg>
+                  <input type="search" id="search-input" class="control-input search-input" placeholder="Search by employee name..." autocomplete="off">
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label for="salary-filter" class="control-label">Salary Range (Net)</label>
+                <select id="salary-filter" class="control-input control-select">
+                  <option value="all">All</option>
+                  <option value="below-25000">Below ₹25,000</option>
+                  <option value="25000-30000">₹25,000–₹30,000</option>
+                  <option value="above-30000">Above ₹30,000</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="sort-select" class="control-label">Sort By</label>
+                <select id="sort-select" class="control-input control-select">
+                  <option value="default">Default Order</option>
+                  <option value="name-asc">Name: A to Z</option>
+                  <option value="name-desc">Name: Z to A</option>
+                  <option value="net-asc">Net Salary: Low to High</option>
+                  <option value="net-desc">Net Salary: High to Low</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="custom-range-panel" class="custom-range-panel" hidden>
+              <div class="custom-range-fields">
+                <div class="control-group range-field">
+                  <label for="custom-min-salary" class="control-label">Minimum Net Salary (₹)</label>
+                  <input type="number" id="custom-min-salary" class="control-input" placeholder="e.g. 20000" min="0" step="any">
+                </div>
+                <span class="range-separator" aria-hidden="true">to</span>
+                <div class="control-group range-field">
+                  <label for="custom-max-salary" class="control-label">Maximum Net Salary (₹)</label>
+                  <input type="number" id="custom-max-salary" class="control-input" placeholder="e.g. 35000" min="0" step="any">
+                </div>
+              </div>
+              <p id="custom-range-error" class="range-error" role="alert" hidden></p>
+              <p class="range-hint">Both boundaries are inclusive. Leave either blank for an open-ended bound.</p>
+            </div>
+
+            <div id="table-container" class="table-container">
+              <table class="data-table" aria-describedby="results-count">
+                <thead>
+                  <tr>
+                    <th scope="col" class="id-col">ID</th>
+                    <th scope="col">Employee Name</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="num-col">Basic Salary</th>
+                    <th scope="col" class="num-col">Allowance</th>
+                    <th scope="col" class="num-col">Deduction</th>
+                    <th scope="col" class="num-col">Net Salary</th>
+                    <th scope="col" class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="employee-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="empty-state" class="empty-state" hidden>
+              <h3 id="empty-state-title" class="empty-title">No employees found.</h3>
+              <p id="empty-state-message" class="empty-message">Try adjusting your search query or salary filter.</p>
+              <div class="empty-actions">
+                <button type="button" id="empty-state-reset-btn" class="btn btn-secondary" hidden>Clear Filters</button>
+                <button type="button" id="empty-state-action-btn" class="btn btn-primary" hidden>+ Add Employee</button>
+              </div>
             </div>
           </div>
-          <p id="custom-range-error" class="range-error" role="alert" hidden></p>
-          <p class="range-hint">Both minimum and maximum boundaries are inclusive. Leave either blank for an open-ended bound.</p>
-        </div>
+        </section>
 
-        <div id="table-container" class="table-container">
-          <table class="employee-table" aria-describedby="results-count">
-            <thead>
-              <tr>
-                <th scope="col" class="id-col">ID</th>
-                <th scope="col">Employee Name</th>
-                <th scope="col" class="num-col">Basic Salary</th>
-                <th scope="col" class="num-col">Allowance</th>
-                <th scope="col" class="num-col">Deduction</th>
-                <th scope="col" class="num-col">Net Salary</th>
-                <th scope="col" class="actions-col">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="employee-table-body"></tbody>
-          </table>
-        </div>
-
-        <div id="empty-state" class="empty-state" hidden>
-          <div class="empty-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="M21 21l-4.35-4.35"></path>
-            </svg>
-          </div>
-          <h3 id="empty-state-title" class="empty-title">No employees found.</h3>
-          <p id="empty-state-message" class="empty-message">
-            Try adjusting your search query or salary filter.
+        <!-- VIEW 3: PAYROLL -->
+        <section id="view-payroll" class="page-view" aria-label="Payroll Breakdown" hidden>
+          <p class="view-intro">
+            Calculated payroll summary based on active employee records. This view shows computed figures only, not confirmed salary disbursements.
           </p>
-          <div class="empty-actions">
-            <button type="button" id="empty-state-reset-btn" class="btn btn-secondary" hidden>Clear Filters</button>
-            <button type="button" id="empty-state-action-btn" class="btn btn-primary" hidden>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14"></path>
-              </svg>
-              <span>Add Employee</span>
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
 
-    <footer class="app-footer">
-      <p>Adixa Tech Solutions &middot; Employee Salary Calculator &middot; Net Salary = Basic Salary + Allowance &minus; Deduction</p>
-    </footer>
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card">
+              <p class="kpi-label">Total Basic Salary</p>
+              <p id="payroll-total-basic" class="kpi-value">₹0</p>
+              <p class="kpi-meta">Active employees</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Total Allowances</p>
+              <p id="payroll-total-allowances" class="kpi-value kpi-value-success">₹0</p>
+              <p class="kpi-meta">Added earnings</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Total Deductions</p>
+              <p id="payroll-total-deductions" class="kpi-value kpi-value-danger">₹0</p>
+              <p class="kpi-meta">Subtracted from gross</p>
+            </article>
+            <article class="kpi-card kpi-card-accent">
+              <p class="kpi-label">Total Net Payroll</p>
+              <p id="payroll-total-net" class="kpi-value">₹0</p>
+              <p class="kpi-meta">Basic + Allowance &minus; Deduction</p>
+            </article>
+          </div>
+
+          <div class="panel panel-flush">
+            <div class="workspace-header">
+              <div>
+                <h2 class="panel-title">Employee-Wise Payroll Breakdown</h2>
+                <p id="payroll-results-count" class="results-count">Showing 0 of 0 employees</p>
+              </div>
+              <button type="button" id="payroll-clear-filters-btn" class="btn btn-ghost" hidden>Clear Filters</button>
+            </div>
+
+            <div class="controls-bar controls-bar-2">
+              <div class="control-group">
+                <label for="payroll-search-input" class="control-label">Search Employee</label>
+                <div class="search-input-wrap">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+                  </svg>
+                  <input type="search" id="payroll-search-input" class="control-input search-input" placeholder="Search by employee name..." autocomplete="off">
+                </div>
+              </div>
+              <div class="control-group">
+                <label for="payroll-filter-select" class="control-label">Net Salary Range</label>
+                <select id="payroll-filter-select" class="control-input control-select">
+                  <option value="all">All</option>
+                  <option value="below-25000">Below ₹25,000</option>
+                  <option value="25000-30000">₹25,000–₹30,000</option>
+                  <option value="above-30000">Above ₹30,000</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="payroll-table-container" class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="id-col">ID</th>
+                    <th scope="col">Employee Name</th>
+                    <th scope="col" class="num-col">Basic Salary</th>
+                    <th scope="col" class="num-col">Allowance</th>
+                    <th scope="col" class="num-col">Gross Earnings</th>
+                    <th scope="col" class="num-col">Deduction</th>
+                    <th scope="col" class="num-col">Net Payable</th>
+                  </tr>
+                </thead>
+                <tbody id="payroll-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="payroll-empty-state" class="empty-state" hidden>
+              <h3 class="empty-title">No employees found.</h3>
+              <p class="empty-message">Try adjusting your payroll search or salary range filter.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SALARY ANALYTICS -->
+        <section id="view-analytics" class="page-view" aria-label="Salary Analytics" hidden>
+          <p class="view-intro">Analytical breakdown derived from current active records and genuinely recorded salary changes.</p>
+
+          <div class="kpi-grid kpi-grid-5">
+            <article class="kpi-card">
+              <p class="kpi-label">Highest Net Salary</p>
+              <p id="analytics-highest" class="kpi-value">₹0</p>
+              <p id="analytics-highest-name" class="kpi-meta">-</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Lowest Net Salary</p>
+              <p id="analytics-lowest" class="kpi-value">₹0</p>
+              <p id="analytics-lowest-name" class="kpi-meta">-</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Average Net Salary</p>
+              <p id="analytics-average" class="kpi-value">₹0</p>
+              <p class="kpi-meta">Mean take-home</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Total Allowances</p>
+              <p id="analytics-allowances" class="kpi-value kpi-value-success">₹0</p>
+              <p class="kpi-meta">Active sum</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Total Deductions</p>
+              <p id="analytics-deductions" class="kpi-value kpi-value-danger">₹0</p>
+              <p class="kpi-meta">Active sum</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid-2">
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Distribution by Salary Range</h2>
+                <span class="panel-subtitle">Native SVG chart</span>
+              </div>
+              <div id="analytics-dist-svg" class="svg-chart-wrap"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Employee Net Salary Comparison</h2>
+                <span class="panel-subtitle">Sorted high to low</span>
+              </div>
+              <div id="analytics-comparison" class="comparison-chart"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Recorded Salary Progression</h2>
+              <span class="panel-subtitle">Actual basic salary edits only</span>
+            </div>
+            <div id="analytics-progression-list"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 5: EMPLOYEE HISTORY -->
+        <section id="view-history" class="page-view" aria-label="Employee History" hidden>
+          <p class="view-intro">Select any active or archived employee to inspect their chronological record history.</p>
+
+          <article class="panel">
+            <div class="history-toolbar">
+              <div class="control-group history-select-group">
+                <label for="history-employee-select" class="control-label">Select Employee</label>
+                <select id="history-employee-select" class="control-input control-select"></select>
+              </div>
+              <button type="button" id="history-open-details-btn" class="btn btn-secondary">Open Full Profile</button>
+            </div>
+
+            <div id="history-employee-summary" class="history-summary-strip"></div>
+            <ul id="history-timeline" class="timeline-list"></ul>
+          </article>
+        </section>
+
+        <!-- VIEW 6: AUDIT LOGS -->
+        <section id="view-audit" class="page-view" aria-label="Audit Logs" hidden>
+          <p class="view-intro">Centralized chronological record of all application events. Actors are recorded as Local User or System (no authentication).</p>
+
+          <div class="panel panel-flush">
+            <div class="workspace-header">
+              <div>
+                <h2 class="panel-title">All Recorded Events</h2>
+                <p id="audit-results-count" class="results-count">Showing 0 of 0 events</p>
+              </div>
+              <button type="button" id="audit-clear-filters-btn" class="btn btn-ghost" hidden>Clear Filters</button>
+            </div>
+
+            <div class="controls-bar">
+              <div class="control-group">
+                <label for="audit-search-input" class="control-label">Search by Name or ID</label>
+                <div class="search-input-wrap">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+                  </svg>
+                  <input type="search" id="audit-search-input" class="control-input search-input" placeholder="e.g. Rahul or 1" autocomplete="off">
+                </div>
+              </div>
+              <div class="control-group">
+                <label for="audit-type-filter" class="control-label">Event Type</label>
+                <select id="audit-type-filter" class="control-input control-select">
+                  <option value="all">All Events</option>
+                  <option value="EMPLOYEE_CREATED">EMPLOYEE_CREATED</option>
+                  <option value="EMPLOYEE_UPDATED">EMPLOYEE_UPDATED</option>
+                  <option value="SALARY_CHANGED">SALARY_CHANGED</option>
+                  <option value="ALLOWANCE_CHANGED">ALLOWANCE_CHANGED</option>
+                  <option value="DEDUCTION_CHANGED">DEDUCTION_CHANGED</option>
+                  <option value="EMPLOYEE_ARCHIVED">EMPLOYEE_ARCHIVED</option>
+                  <option value="EMPLOYEE_RESTORED">EMPLOYEE_RESTORED</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="audit-date-filter" class="control-label">Date</label>
+                <input type="date" id="audit-date-filter" class="control-input">
+              </div>
+            </div>
+
+            <div id="audit-table-container" class="table-container">
+              <table class="data-table audit-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Timestamp</th>
+                    <th scope="col" class="id-col">ID</th>
+                    <th scope="col">Employee</th>
+                    <th scope="col">Event Type</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="num-col">Previous Value</th>
+                    <th scope="col" class="num-col">New Value</th>
+                    <th scope="col">Actor</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="audit-empty-state" class="empty-state" hidden>
+              <h3 class="empty-title">No audit events found.</h3>
+              <p class="empty-message">Try adjusting the audit search, event type, or date filter.</p>
+              <button type="button" id="audit-empty-reset-btn" class="btn btn-secondary">Clear Filters</button>
+            </div>
+
+            <div class="panel-footnote">
+              Audit events are stored locally in <code>localStorage</code> for demonstration purposes and are not cryptographically tamper-proof.
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: ARCHIVED EMPLOYEES -->
+        <section id="view-archived" class="page-view" aria-label="Archived Employees" hidden>
+          <p class="view-intro">Archived employees are excluded from active payroll totals, while their ID, metadata, salary history, and audit events are preserved.</p>
+
+          <div class="panel panel-flush">
+            <div class="workspace-header">
+              <div>
+                <h2 class="panel-title">Archived Records</h2>
+                <p id="archived-count-label" class="results-count">0 archived employees</p>
+              </div>
+            </div>
+
+            <div id="archived-table-container" class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="id-col">ID</th>
+                    <th scope="col">Employee Name</th>
+                    <th scope="col" class="num-col">Last Net Salary</th>
+                    <th scope="col">Last Updated</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="archived-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="archived-empty-state" class="empty-state" hidden>
+              <h3 class="empty-title">No archived employees.</h3>
+              <p class="empty-message">Employees archived from the directory will appear here and can be restored anytime.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: SETTINGS -->
+        <section id="view-settings" class="page-view" aria-label="Application Settings" hidden>
+          <p class="view-intro">Application configuration, currency formatting, and local browser storage summary.</p>
+
+          <div class="dashboard-grid-2">
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Application Information</h2>
+              </div>
+              <dl class="settings-list">
+                <div>
+                  <dt>Application</dt>
+                  <dd>Adixa Payroll — Employee Salary Calculator</dd>
+                </div>
+                <div>
+                  <dt>Technology Stack</dt>
+                  <dd>HTML5, CSS3, Vanilla JavaScript (ES6+)</dd>
+                </div>
+                <div>
+                  <dt>Currency Display</dt>
+                  <dd>INR (₹) via Intl.NumberFormat('en-IN')</dd>
+                </div>
+                <div>
+                  <dt>Salary Formula</dt>
+                  <dd>Basic Salary + Allowance &minus; Deduction</dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Local Data Storage</h2>
+              </div>
+              <dl class="settings-list">
+                <div>
+                  <dt>Active Employee Records</dt>
+                  <dd id="settings-active-count">0</dd>
+                </div>
+                <div>
+                  <dt>Archived Employee Records</dt>
+                  <dd id="settings-archived-count">0</dd>
+                </div>
+                <div>
+                  <dt>Total Audit Events</dt>
+                  <dd id="settings-audit-count">0</dd>
+                </div>
+                <div>
+                  <dt>Storage Keys</dt>
+                  <dd><code>adixa_employee_salary_calculator_v1</code>, <code>adixa_employee_audit_logs_v1</code></dd>
+                </div>
+              </dl>
+              <p class="settings-note">
+                All data stays locally in your browser's <code>localStorage</code> with no external server, database, or authentication. Clearing browser site data will remove saved changes and restore the five starter employees on next visit.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- Add / Edit Employee Modal -->
@@ -229,62 +699,26 @@
 
           <div class="form-field">
             <label for="employee-name" class="form-label">Employee Name <span class="required-mark">*</span></label>
-            <input
-              type="text"
-              id="employee-name"
-              name="name"
-              class="form-input"
-              placeholder="e.g. Ananya Iyer"
-              maxlength="100"
-              required
-            >
+            <input type="text" id="employee-name" name="name" class="form-input" placeholder="e.g. Ananya Iyer" maxlength="100" required>
             <p id="employee-name-error" class="field-error" hidden></p>
           </div>
 
           <div class="form-grid">
             <div class="form-field">
               <label for="basic-salary" class="form-label">Basic Salary (₹) <span class="required-mark">*</span></label>
-              <input
-                type="number"
-                id="basic-salary"
-                name="basicSalary"
-                class="form-input"
-                placeholder="0"
-                min="0"
-                step="any"
-                required
-              >
+              <input type="number" id="basic-salary" name="basicSalary" class="form-input" placeholder="0" min="0" step="any" required>
               <p id="basic-salary-error" class="field-error" hidden></p>
             </div>
-
             <div class="form-field">
               <label for="allowance" class="form-label">Allowance (₹) <span class="required-mark">*</span></label>
-              <input
-                type="number"
-                id="allowance"
-                name="allowance"
-                class="form-input"
-                placeholder="0"
-                min="0"
-                step="any"
-                required
-              >
+              <input type="number" id="allowance" name="allowance" class="form-input" placeholder="0" min="0" step="any" required>
               <p id="allowance-error" class="field-error" hidden></p>
             </div>
           </div>
 
           <div class="form-field">
             <label for="deduction" class="form-label">Deduction (₹) <span class="required-mark">*</span></label>
-            <input
-              type="number"
-              id="deduction"
-              name="deduction"
-              class="form-input"
-              placeholder="0"
-              min="0"
-              step="any"
-              required
-            >
+            <input type="number" id="deduction" name="deduction" class="form-input" placeholder="0" min="0" step="any" required>
             <p id="deduction-error" class="field-error" hidden></p>
           </div>
 
@@ -305,25 +739,101 @@
     </div>
   </div>
 
-  <!-- Delete Confirmation Modal -->
-  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+  <!-- Employee Details Modal -->
+  <div id="details-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="details-modal-title" hidden>
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div>
+          <div class="details-title-row">
+            <h2 id="details-modal-title" class="modal-title">Employee Details</h2>
+            <span id="details-status-badge" class="status-pill status-active">Active</span>
+          </div>
+          <p id="details-modal-subtitle" class="modal-subtitle">Record metadata, salary breakdown, and chronological activity.</p>
+        </div>
+        <button type="button" id="close-details-modal-btn" class="modal-close" aria-label="Close details modal">&times;</button>
+      </div>
+
+      <div class="modal-body details-body">
+        <section class="details-section">
+          <h3 class="details-section-title">Basic Information &amp; Metadata</h3>
+          <dl class="meta-grid">
+            <div class="meta-item"><dt>Employee ID</dt><dd id="details-id">-</dd></div>
+            <div class="meta-item"><dt>Employee Name</dt><dd id="details-name">-</dd></div>
+            <div class="meta-item"><dt>Status</dt><dd id="details-status">-</dd></div>
+            <div class="meta-item"><dt>Created / Updated By</dt><dd id="details-actors">-</dd></div>
+            <div class="meta-item"><dt id="details-created-label">Record Created</dt><dd id="details-created-at">-</dd></div>
+            <div class="meta-item"><dt>Last Updated</dt><dd id="details-updated-at">-</dd></div>
+          </dl>
+          <p id="details-starter-note" class="starter-note" hidden>
+            Starter record loaded into the application — this timestamp reflects initial app load, not an employment joining date.
+          </p>
+        </section>
+
+        <section class="details-section">
+          <h3 class="details-section-title">Current Salary Breakdown</h3>
+          <div class="salary-summary-grid">
+            <div class="salary-kv"><span class="salary-kv-label">Basic Salary</span><span id="details-basic" class="salary-kv-value">₹0</span></div>
+            <div class="salary-kv"><span class="salary-kv-label">Allowance</span><span id="details-allowance" class="salary-kv-value">₹0</span></div>
+            <div class="salary-kv"><span class="salary-kv-label">Deduction</span><span id="details-deduction" class="salary-kv-value text-danger">₹0</span></div>
+            <div class="salary-kv salary-kv-net"><span class="salary-kv-label">Net Salary</span><span id="details-net" class="salary-kv-value">₹0</span></div>
+          </div>
+          <div class="breakdown-visual">
+            <div class="breakdown-bar">
+              <div id="breakdown-earnings-bar" class="breakdown-segment breakdown-earnings" style="width: 80%;"></div>
+              <div id="breakdown-deductions-bar" class="breakdown-segment breakdown-deductions" style="width: 20%;"></div>
+            </div>
+            <div class="breakdown-legend">
+              <span><i class="legend-dot dot-earnings"></i> Earnings: <strong id="details-gross">₹0</strong></span>
+              <span><i class="legend-dot dot-deductions"></i> Deductions: <strong id="details-deduction-legend">₹0</strong></span>
+              <span><i class="legend-dot dot-net"></i> Net Salary: <strong id="details-net-legend">₹0</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="details-section">
+          <div class="section-heading-row">
+            <h3 class="details-section-title">Salary Progression (Recorded History)</h3>
+            <span class="section-caption">Based only on recorded edits</span>
+          </div>
+          <div id="progression-content"></div>
+        </section>
+
+        <section class="details-section">
+          <div class="section-heading-row">
+            <h3 class="details-section-title">Employee Activity Timeline</h3>
+            <span id="details-event-count" class="section-caption">0 events</span>
+          </div>
+          <ul id="details-timeline" class="timeline-list"></ul>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="details-edit-btn" class="btn btn-secondary">Edit Employee</button>
+        <button type="button" id="details-restore-btn" class="btn btn-primary" hidden>Restore Employee</button>
+        <button type="button" id="details-close-btn" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive Confirmation Modal -->
+  <div id="archive-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title" hidden>
     <div class="modal-dialog modal-dialog-sm">
       <div class="modal-header">
         <div>
-          <h2 id="delete-modal-title" class="modal-title">Delete Employee</h2>
-          <p class="modal-subtitle">This action removes the employee record.</p>
+          <h2 id="archive-modal-title" class="modal-title">Archive Employee</h2>
+          <p class="modal-subtitle">History and audit logs will be preserved.</p>
         </div>
-        <button type="button" id="close-delete-modal-btn" class="modal-close" aria-label="Close confirmation dialog">&times;</button>
+        <button type="button" id="close-archive-modal-btn" class="modal-close" aria-label="Close confirmation dialog">&times;</button>
       </div>
       <div class="modal-body">
         <p class="confirm-text">
-          Are you sure you want to delete <strong id="delete-employee-name">this employee</strong>
-          (ID: <span id="delete-employee-id">0</span>)? Payroll totals will update immediately.
+          Archive <strong id="archive-employee-name">this employee</strong>
+          (ID: <span id="archive-employee-id">0</span>)? They will be removed from the active directory and excluded from payroll totals, while their metadata, salary history, and audit events remain accessible under <strong>Archived Employees</strong> and <strong>Audit Logs</strong>.
         </p>
       </div>
       <div class="modal-footer">
-        <button type="button" id="cancel-delete-btn" class="btn btn-secondary">Cancel</button>
-        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Delete Employee</button>
+        <button type="button" id="cancel-archive-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-archive-btn" class="btn btn-danger">Archive Employee</button>
       </div>
     </div>
   </div>
