@@ -29,3 +29,9 @@ No external libraries, build tools, backend services, or dependencies are requir
 ## Assessment Notes
 
 I handled edge cases including deductions exceeding `basicSalary + allowance`, zero salary values (including zero initial basic salary in percentage progression calculations), inclusive filter boundaries, unchanged edits producing no duplicate audit events, starter timestamps clearly separated from joining dates, and backward-compatible migration of existing `localStorage` records. With two additional hours, I would add CSV/JSON export for payroll and audit reports, pagination for larger histories, and automated end-to-end browser tests. AI assistance (Antigravity) was used to scaffold and refine the multi-view HTML, CSS, JavaScript logic, native SVG charts, and README draft, while I should personally review the code, visually test all sidebar views and mobile drawer behavior in a browser, and adjust anything manually before submitting.
+
+## AI Usage Disclosure
+
+- **ChatGPT:** Used for understanding the assessment requirements, planning features, reviewing implementation approaches, and preparing development prompts.
+- **Google Antigravity:** Used for generating and refining HTML, CSS, and JavaScript code, implementing features, and assisting with testing.
+- **My involvement:** I reviewed the generated implementation, guided changes to the application, and used the available tests to check functionality.
