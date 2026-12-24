@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Employee Salary Calculator built with HTML5, CSS3, and Vanilla JavaScript for Adixa Tech Solutions.">
+  <title>Employee Salary Calculator | Adixa Tech Solutions</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">₹</div>
+          <div>
+            <p class="brand-eyebrow">Adixa Tech Solutions</p>
+            <h1 class="brand-title">Employee Salary Calculator</h1>
+          </div>
+        </div>
+        <button type="button" id="open-add-modal-btn" class="btn btn-primary">
+          <span aria-hidden="true">+</span> Add Employee
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden>
+        <span id="status-banner-text"></span>
+        <button type="button" id="status-banner-close" class="status-close" aria-label="Dismiss notification">&times;</button>
+      </div>
+
+      <section class="summary-section" aria-label="Payroll summary">
+        <article class="summary-card">
+          <p class="summary-label">Total Employees</p>
+          <p id="total-employees" class="summary-value">0</p>
+          <p class="summary-hint">Active employees in payroll</p>
+        </article>
+        <article class="summary-card summary-card-accent">
+          <p class="summary-label">Total Salary Payable</p>
+          <p id="total-salary-payable" class="summary-value">₹0</p>
+          <p class="summary-hint">Sum of net salaries (all employees)</p>
+        </article>
+      </section>
+
+      <section class="workspace-panel" aria-label="Employee payroll directory">
+        <div class="controls-bar">
+          <div class="control-group search-group">
+            <label for="search-input" class="control-label">Search Employee</label>
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">&#128269;</span>
+              <input
+                type="search"
+                id="search-input"
+                class="control-input search-input"
+                placeholder="Search by employee name..."
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <div class="control-group filter-group">
+            <label for="salary-filter" class="control-label">Salary Range (Net Salary)</label>
+            <select id="salary-filter" class="control-input control-select">
+              <option value="all">All</option>
+              <option value="below-25000">Below ₹25,000</option>
+              <option value="25000-30000">₹25,000–₹30,000</option>
+              <option value="above-30000">Above ₹30,000</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <p id="results-count" class="results-count">Showing 0 of 0 employees</p>
+          <button type="button" id="clear-filters-btn" class="btn-link" hidden>Reset search &amp; filter</button>
+        </div>
+
+        <div id="table-container" class="table-container">
+          <table class="employee-table" aria-describedby="results-count">
+            <thead>
+              <tr>
+                <th scope="col">Employee ID</th>
+                <th scope="col">Employee Name</th>
+                <th scope="col" class="num-col">Basic Salary</th>
+                <th scope="col" class="num-col">Allowance</th>
+                <th scope="col" class="num-col">Deduction</th>
+                <th scope="col" class="num-col">Net Salary</th>
+                <th scope="col" class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="employee-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">&#128203;</div>
+          <h2 id="empty-state-title" class="empty-title">No employees found.</h2>
+          <p id="empty-state-message" class="empty-message">
+            Try adjusting your search query or salary filter.
+          </p>
+          <button type="button" id="empty-state-action-btn" class="btn btn-primary" hidden>
+            <span aria-hidden="true">+</span> Add Employee
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Adixa Tech Solutions &middot; Employee Salary Calculator &middot; Formula: Net Salary = Basic Salary + Allowance &minus; Deduction</p>
+    </footer>
+  </div>
+
+  <!-- Add Employee Modal -->
+  <div id="add-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="add-modal-title" class="modal-title">Add New Employee</h2>
+        <button type="button" id="close-add-modal-btn" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="add-employee-form" novalidate>
+        <div class="modal-body">
+          <div id="form-error-summary" class="form-alert" role="alert" hidden></div>
+
+          <div class="form-field">
+            <label for="employee-name" class="form-label">Employee Name <span class="required-mark">*</span></label>
+            <input
+              type="text"
+              id="employee-name"
+              name="name"
+              class="form-input"
+              placeholder="e.g. Ananya Iyer"
+              maxlength="100"
+              required
+            >
+            <p id="employee-name-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="basic-salary" class="form-label">Basic Salary (₹) <span class="required-mark">*</span></label>
+              <input
+                type="number"
+                id="basic-salary"
+                name="basicSalary"
+                class="form-input"
+                placeholder="0"
+                min="0"
+                step="any"
+                required
+              >
+              <p id="basic-salary-error" class="field-error" hidden></p>
+            </div>
+
+            <div class="form-field">
+              <label for="allowance" class="form-label">Allowance (₹) <span class="required-mark">*</span></label>
+              <input
+                type="number"
+                id="allowance"
+                name="allowance"
+                class="form-input"
+                placeholder="0"
+                min="0"
+                step="any"
+                required
+              >
+              <p id="allowance-error" class="field-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="deduction" class="form-label">Deduction (₹) <span class="required-mark">*</span></label>
+            <input
+              type="number"
+              id="deduction"
+              name="deduction"
+              class="form-input"
+              placeholder="0"
+              min="0"
+              step="any"
+              required
+            >
+            <p id="deduction-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="net-preview">
+            <span class="net-preview-label">Estimated Net Salary</span>
+            <span id="net-salary-preview" class="net-preview-value">₹0</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-add-modal-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="modal-title">Delete Employee</h2>
+        <button type="button" id="close-delete-modal-btn" class="modal-close" aria-label="Close confirmation dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">
+          Are you sure you want to delete <strong id="delete-employee-name">this employee</strong>
+          (ID: <span id="delete-employee-id">0</span>)? This will immediately update the payroll summary.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancel-delete-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Delete Employee</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
