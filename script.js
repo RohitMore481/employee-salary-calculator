@@ -52,6 +52,10 @@
     employees: [],
     searchQuery: '',
     salaryFilter: 'all',
+    customMinSalary: '',
+    customMaxSalary: '',
+    sortBy: 'default',
+    editingEmployeeId: null,
     pendingDeleteId: null,
     lastFocusedElement: null
   };
@@ -68,6 +72,11 @@
 
     searchInput: document.getElementById('search-input'),
     salaryFilter: document.getElementById('salary-filter'),
+    sortSelect: document.getElementById('sort-select'),
+    customRangePanel: document.getElementById('custom-range-panel'),
+    customMinInput: document.getElementById('custom-min-salary'),
+    customMaxInput: document.getElementById('custom-max-salary'),
+    customRangeError: document.getElementById('custom-range-error'),
     resultsCount: document.getElementById('results-count'),
     clearFiltersBtn: document.getElementById('clear-filters-btn'),
 
@@ -77,13 +86,17 @@
     emptyState: document.getElementById('empty-state'),
     emptyStateTitle: document.getElementById('empty-state-title'),
     emptyStateMessage: document.getElementById('empty-state-message'),
+    emptyStateResetBtn: document.getElementById('empty-state-reset-btn'),
     emptyStateActionBtn: document.getElementById('empty-state-action-btn'),
 
     openAddModalBtn: document.getElementById('open-add-modal-btn'),
-    addModal: document.getElementById('add-modal'),
-    closeAddModalBtn: document.getElementById('close-add-modal-btn'),
-    cancelAddModalBtn: document.getElementById('cancel-add-modal-btn'),
-    addEmployeeForm: document.getElementById('add-employee-form'),
+    employeeModal: document.getElementById('employee-modal'),
+    employeeModalTitle: document.getElementById('employee-modal-title'),
+    employeeModalSubtitle: document.getElementById('employee-modal-subtitle'),
+    closeEmployeeModalBtn: document.getElementById('close-employee-modal-btn'),
+    cancelEmployeeModalBtn: document.getElementById('cancel-employee-modal-btn'),
+    saveEmployeeBtn: document.getElementById('save-employee-btn'),
+    employeeForm: document.getElementById('employee-form'),
     formErrorSummary: document.getElementById('form-error-summary'),
 
     nameInput: document.getElementById('employee-name'),
@@ -135,7 +148,52 @@
     return employee.name.toLowerCase().includes(normalizedQuery);
   }
 
-  function matchesSalaryFilter(netSalary, filterValue) {
+  function parseOptionalBound(rawValue, label) {
+    const trimmed = String(rawValue).trim();
+    if (trimmed === '') {
+      return { valid: true, value: null };
+    }
+    const numericValue = Number(trimmed);
+    if (!Number.isFinite(numericValue) || Number.isNaN(numericValue)) {
+      return { valid: false, message: `${label} must be a valid number.` };
+    }
+    if (numericValue < 0) {
+      return { valid: false, message: `${label} cannot be negative.` };
+    }
+    return { valid: true, value: numericValue };
+  }
+
+  function validateCustomRange(rawMin, rawMax) {
+    const minResult = parseOptionalBound(rawMin, 'Minimum salary');
+    if (!minResult.valid) {
+      return { valid: false, minInvalid: true, maxInvalid: false, message: minResult.message };
+    }
+
+    const maxResult = parseOptionalBound(rawMax, 'Maximum salary');
+    if (!maxResult.valid) {
+      return { valid: false, minInvalid: false, maxInvalid: true, message: maxResult.message };
+    }
+
+    if (minResult.value !== null && maxResult.value !== null && minResult.value > maxResult.value) {
+      return {
+        valid: false,
+        minInvalid: true,
+        maxInvalid: true,
+        message: 'Minimum salary cannot exceed maximum salary.'
+      };
+    }
+
+    return {
+      valid: true,
+      min: minResult.value,
+      max: maxResult.value,
+      minInvalid: false,
+      maxInvalid: false,
+      message: ''
+    };
+  }
+
+  function matchesSalaryFilter(netSalary, filterValue, customRange) {
     switch (filterValue) {
       case 'below-25000':
         return netSalary < 25000;
@@ -143,17 +201,60 @@
         return netSalary >= 25000 && netSalary <= 30000;
       case 'above-30000':
         return netSalary > 30000;
+      case 'custom': {
+        if (!customRange.valid) {
+          return false;
+        }
+        if (customRange.min !== null && netSalary < customRange.min) {
+          return false;
+        }
+        if (customRange.max !== null && netSalary > customRange.max) {
+          return false;
+        }
+        return true;
+      }
       case 'all':
       default:
         return true;
     }
   }
 
-  function getFilteredEmployees(employees, searchQuery, salaryFilter) {
-    return employees.filter((employee) => {
+  function sortEmployees(employees, sortBy) {
+    const copy = employees.slice();
+
+    switch (sortBy) {
+      case 'name-asc':
+        return copy.sort((a, b) => a.name.localeCompare(b.name));
+      case 'name-desc':
+        return copy.sort((a, b) => b.name.localeCompare(a.name));
+      case 'net-asc':
+        return copy.sort((a, b) => calculateNetSalary(a) - calculateNetSalary(b));
+      case 'net-desc':
+        return copy.sort((a, b) => calculateNetSalary(b) - calculateNetSalary(a));
+      case 'default':
+      default:
+        return copy;
+    }
+  }
+
+  function getVisibleEmployees() {
+    const customRange =
+      state.salaryFilter === 'custom'
+        ? validateCustomRange(state.customMinSalary, state.customMaxSalary)
+        : { valid: true, min: null, max: null, minInvalid: false, maxInvalid: false, message: '' };
+
+    const filtered = state.employees.filter((employee) => {
       const netSalary = calculateNetSalary(employee);
-      return matchesSearch(employee, searchQuery) && matchesSalaryFilter(netSalary, salaryFilter);
+      return (
+        matchesSearch(employee, state.searchQuery) &&
+        matchesSalaryFilter(netSalary, state.salaryFilter, customRange)
+      );
     });
+
+    return {
+      employees: sortEmployees(filtered, state.sortBy),
+      customRange
+    };
   }
 
   function parseSalaryInput(rawValue) {
@@ -287,7 +388,17 @@
     }
   }
 
-  /* ---------- Rendering ---------- */
+  /* ---------- UI Helpers ---------- */
+
+  function hasActiveControls() {
+    return (
+      state.searchQuery.trim() !== '' ||
+      state.salaryFilter !== 'all' ||
+      state.customMinSalary.trim() !== '' ||
+      state.customMaxSalary.trim() !== '' ||
+      state.sortBy !== 'default'
+    );
+  }
 
   function showStatusBanner(message, type = 'success') {
     if (bannerTimerId !== null) {
@@ -313,6 +424,21 @@
     elements.statusBanner.hidden = true;
   }
 
+  function createIconSvg(pathMarkup) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '13');
+    svg.setAttribute('height', '13');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = pathMarkup;
+    return svg;
+  }
+
   function renderSummary() {
     const totalCount = state.employees.length;
     const totalPayable = state.employees.reduce(
@@ -324,9 +450,33 @@
     elements.totalSalaryPayable.textContent = formatCurrency(totalPayable);
   }
 
-  function createCurrencyCell(amount, extraClass) {
+  function renderCustomRangePanel(customRange) {
+    const isCustom = state.salaryFilter === 'custom';
+    elements.customRangePanel.hidden = !isCustom;
+
+    if (!isCustom) {
+      elements.customRangeError.textContent = '';
+      elements.customRangeError.hidden = true;
+      elements.customMinInput.classList.remove('is-invalid');
+      elements.customMaxInput.classList.remove('is-invalid');
+      return;
+    }
+
+    elements.customMinInput.classList.toggle('is-invalid', customRange.minInvalid);
+    elements.customMaxInput.classList.toggle('is-invalid', customRange.maxInvalid);
+
+    if (!customRange.valid) {
+      elements.customRangeError.textContent = customRange.message;
+      elements.customRangeError.hidden = false;
+    } else {
+      elements.customRangeError.textContent = '';
+      elements.customRangeError.hidden = true;
+    }
+  }
+
+  function createCurrencyCell(amount, className) {
     const cell = document.createElement('td');
-    cell.className = extraClass ? `num-col ${extraClass}` : 'num-col';
+    cell.className = className ? `num-col ${className}` : 'num-col';
     cell.textContent = formatCurrency(amount);
     return cell;
   }
@@ -345,20 +495,52 @@
     nameCell.className = 'employee-name-cell';
     nameCell.textContent = employee.name;
 
-    const basicCell = createCurrencyCell(employee.basicSalary);
-    const allowanceCell = createCurrencyCell(employee.allowance);
-    const deductionCell = createCurrencyCell(employee.deduction);
-    const netCell = createCurrencyCell(netSalary, 'net-salary-cell');
+    const basicCell = createCurrencyCell(employee.basicSalary, 'salary-muted');
+    const allowanceCell = createCurrencyCell(employee.allowance, 'salary-muted');
+    const deductionCell = createCurrencyCell(employee.deduction, 'salary-muted');
+
+    const netCell = document.createElement('td');
+    netCell.className = 'num-col';
+    const netPill = document.createElement('span');
+    netPill.className = 'net-salary-pill';
+    netPill.textContent = formatCurrency(netSalary);
+    netCell.appendChild(netPill);
 
     const actionCell = document.createElement('td');
     actionCell.className = 'actions-col';
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'row-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn-action btn-edit';
+    editBtn.dataset.editId = String(employee.id);
+    editBtn.setAttribute('aria-label', `Edit ${employee.name}`);
+    editBtn.appendChild(
+      createIconSvg(
+        '<path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>'
+      )
+    );
+    const editText = document.createElement('span');
+    editText.textContent = 'Edit';
+    editBtn.appendChild(editText);
+
     const deleteBtn = document.createElement('button');
     deleteBtn.type = 'button';
-    deleteBtn.className = 'btn-delete-row';
-    deleteBtn.textContent = 'Delete';
+    deleteBtn.className = 'btn-action btn-delete';
     deleteBtn.dataset.deleteId = String(employee.id);
     deleteBtn.setAttribute('aria-label', `Delete ${employee.name}`);
-    actionCell.appendChild(deleteBtn);
+    deleteBtn.appendChild(
+      createIconSvg(
+        '<path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path>'
+      )
+    );
+    const deleteText = document.createElement('span');
+    deleteText.textContent = 'Delete';
+    deleteBtn.appendChild(deleteText);
+
+    actionsWrap.append(editBtn, deleteBtn);
+    actionCell.appendChild(actionsWrap);
 
     row.append(idCell, nameCell, basicCell, allowanceCell, deductionCell, netCell, actionCell);
     return row;
@@ -366,17 +548,13 @@
 
   function renderTable() {
     const totalCount = state.employees.length;
-    const filteredEmployees = getFilteredEmployees(
-      state.employees,
-      state.searchQuery,
-      state.salaryFilter
-    );
-    const hasActiveControls =
-      state.searchQuery.trim() !== '' || state.salaryFilter !== 'all';
+    const { employees: visibleEmployees, customRange } = getVisibleEmployees();
+
+    renderCustomRangePanel(customRange);
 
     elements.resultsCount.textContent =
-      `Showing ${filteredEmployees.length} of ${totalCount} ${totalCount === 1 ? 'employee' : 'employees'}`;
-    elements.clearFiltersBtn.hidden = !hasActiveControls || totalCount === 0;
+      `Showing ${visibleEmployees.length} of ${totalCount} ${totalCount === 1 ? 'employee' : 'employees'}`;
+    elements.clearFiltersBtn.hidden = !hasActiveControls();
 
     elements.tableBody.innerHTML = '';
 
@@ -386,22 +564,26 @@
       elements.emptyStateTitle.textContent = 'No employees in payroll yet.';
       elements.emptyStateMessage.textContent =
         'Add an employee to start calculating net salaries and payroll totals.';
+      elements.emptyStateResetBtn.hidden = true;
       elements.emptyStateActionBtn.hidden = false;
       return;
     }
 
-    if (filteredEmployees.length === 0) {
+    if (visibleEmployees.length === 0) {
       elements.tableContainer.hidden = true;
       elements.emptyState.hidden = false;
       elements.emptyStateTitle.textContent = 'No employees found.';
       elements.emptyStateMessage.textContent =
-        'No employees match the active search and salary filter.';
+        state.salaryFilter === 'custom' && !customRange.valid
+          ? customRange.message
+          : 'No employees match the active search and salary filter.';
+      elements.emptyStateResetBtn.hidden = false;
       elements.emptyStateActionBtn.hidden = true;
       return;
     }
 
     const fragment = document.createDocumentFragment();
-    for (const employee of filteredEmployees) {
+    for (const employee of visibleEmployees) {
       fragment.appendChild(createEmployeeRow(employee));
     }
 
@@ -476,22 +658,55 @@
     const estimated = basic + allowance - deduction;
 
     elements.netSalaryPreview.textContent = formatCurrency(estimated);
-    elements.netSalaryPreview.style.color = estimated < 0 ? '#b42318' : '';
+    elements.netSalaryPreview.style.color = estimated < 0 ? '#d64545' : '';
   }
 
   /* ---------- Modals ---------- */
 
   function openAddModal() {
     state.lastFocusedElement = document.activeElement;
-    elements.addEmployeeForm.reset();
+    state.editingEmployeeId = null;
+
+    elements.employeeModalTitle.textContent = 'Add Employee';
+    elements.employeeModalSubtitle.textContent =
+      'Enter salary components to compute net pay automatically.';
+    elements.saveEmployeeBtn.textContent = 'Save Employee';
+
+    elements.employeeForm.reset();
     clearFieldErrors();
     updateNetSalaryPreview();
-    elements.addModal.hidden = false;
+    elements.employeeModal.hidden = false;
     elements.nameInput.focus();
   }
 
-  function closeAddModal() {
-    elements.addModal.hidden = true;
+  function openEditModal(employeeId) {
+    const employee = state.employees.find((item) => item.id === employeeId);
+    if (!employee) {
+      return;
+    }
+
+    state.lastFocusedElement = document.activeElement;
+    state.editingEmployeeId = employee.id;
+
+    elements.employeeModalTitle.textContent = 'Edit Employee';
+    elements.employeeModalSubtitle.textContent =
+      `Updating employee record ID: ${employee.id}. Changes recalculate payroll immediately.`;
+    elements.saveEmployeeBtn.textContent = 'Save Changes';
+
+    elements.nameInput.value = employee.name;
+    elements.basicSalaryInput.value = String(employee.basicSalary);
+    elements.allowanceInput.value = String(employee.allowance);
+    elements.deductionInput.value = String(employee.deduction);
+
+    clearFieldErrors();
+    updateNetSalaryPreview();
+    elements.employeeModal.hidden = false;
+    elements.nameInput.focus();
+  }
+
+  function closeEmployeeModal() {
+    elements.employeeModal.hidden = true;
+    state.editingEmployeeId = null;
     clearFieldErrors();
     if (state.lastFocusedElement instanceof HTMLElement) {
       state.lastFocusedElement.focus();
@@ -524,7 +739,7 @@
 
   /* ---------- Event Handlers ---------- */
 
-  function handleAddEmployeeSubmit(event) {
+  function handleEmployeeFormSubmit(event) {
     event.preventDefault();
     clearFieldErrors();
 
@@ -540,6 +755,35 @@
       return;
     }
 
+    if (state.editingEmployeeId !== null) {
+      const targetId = state.editingEmployeeId;
+      const existing = state.employees.find((employee) => employee.id === targetId);
+      if (!existing) {
+        closeEmployeeModal();
+        return;
+      }
+
+      const updatedEmployee = {
+        id: targetId,
+        ...validation.employee
+      };
+
+      state.employees = state.employees.map((employee) =>
+        employee.id === targetId ? updatedEmployee : employee
+      );
+
+      saveEmployeesToStorage(state.employees);
+      closeEmployeeModal();
+      renderApp();
+
+      const netFormatted = formatCurrency(calculateNetSalary(updatedEmployee));
+      showStatusBanner(
+        `Updated ${updatedEmployee.name} (ID: ${updatedEmployee.id}) — net salary is now ${netFormatted}.`,
+        'success'
+      );
+      return;
+    }
+
     const newEmployee = {
       id: generateNextId(state.employees),
       ...validation.employee
@@ -547,7 +791,7 @@
 
     state.employees.push(newEmployee);
     saveEmployeesToStorage(state.employees);
-    closeAddModal();
+    closeEmployeeModal();
     renderApp();
 
     const netFormatted = formatCurrency(calculateNetSalary(newEmployee));
@@ -577,11 +821,19 @@
     showStatusBanner(`Deleted ${target.name} (ID: ${target.id}) from payroll.`, 'success');
   }
 
-  function handleResetFilters() {
+  function handleClearFilters() {
     state.searchQuery = '';
     state.salaryFilter = 'all';
+    state.customMinSalary = '';
+    state.customMaxSalary = '';
+    state.sortBy = 'default';
+
     elements.searchInput.value = '';
     elements.salaryFilter.value = 'all';
+    elements.customMinInput.value = '';
+    elements.customMaxInput.value = '';
+    elements.sortSelect.value = 'default';
+
     renderTable();
     elements.searchInput.focus();
   }
@@ -599,26 +851,50 @@
       renderTable();
     });
 
-    elements.clearFiltersBtn.addEventListener('click', handleResetFilters);
+    elements.customMinInput.addEventListener('input', (event) => {
+      state.customMinSalary = event.target.value;
+      renderTable();
+    });
+
+    elements.customMaxInput.addEventListener('input', (event) => {
+      state.customMaxSalary = event.target.value;
+      renderTable();
+    });
+
+    elements.sortSelect.addEventListener('change', (event) => {
+      state.sortBy = event.target.value;
+      renderTable();
+    });
+
+    elements.clearFiltersBtn.addEventListener('click', handleClearFilters);
+    elements.emptyStateResetBtn.addEventListener('click', handleClearFilters);
 
     elements.openAddModalBtn.addEventListener('click', openAddModal);
     elements.emptyStateActionBtn.addEventListener('click', openAddModal);
-    elements.closeAddModalBtn.addEventListener('click', closeAddModal);
-    elements.cancelAddModalBtn.addEventListener('click', closeAddModal);
-    elements.addEmployeeForm.addEventListener('submit', handleAddEmployeeSubmit);
+    elements.closeEmployeeModalBtn.addEventListener('click', closeEmployeeModal);
+    elements.cancelEmployeeModalBtn.addEventListener('click', closeEmployeeModal);
+    elements.employeeForm.addEventListener('submit', handleEmployeeFormSubmit);
 
     elements.basicSalaryInput.addEventListener('input', updateNetSalaryPreview);
     elements.allowanceInput.addEventListener('input', updateNetSalaryPreview);
     elements.deductionInput.addEventListener('input', updateNetSalaryPreview);
 
     elements.tableBody.addEventListener('click', (event) => {
-      const deleteButton = event.target.closest('button[data-delete-id]');
-      if (!deleteButton) {
+      const editButton = event.target.closest('button[data-edit-id]');
+      if (editButton) {
+        const employeeId = Number(editButton.dataset.editId);
+        if (Number.isInteger(employeeId)) {
+          openEditModal(employeeId);
+        }
         return;
       }
-      const employeeId = Number(deleteButton.dataset.deleteId);
-      if (Number.isInteger(employeeId)) {
-        openDeleteModal(employeeId);
+
+      const deleteButton = event.target.closest('button[data-delete-id]');
+      if (deleteButton) {
+        const employeeId = Number(deleteButton.dataset.deleteId);
+        if (Number.isInteger(employeeId)) {
+          openDeleteModal(employeeId);
+        }
       }
     });
 
@@ -626,9 +902,9 @@
     elements.cancelDeleteBtn.addEventListener('click', closeDeleteModal);
     elements.confirmDeleteBtn.addEventListener('click', handleConfirmDelete);
 
-    elements.addModal.addEventListener('click', (event) => {
-      if (event.target === elements.addModal) {
-        closeAddModal();
+    elements.employeeModal.addEventListener('click', (event) => {
+      if (event.target === elements.employeeModal) {
+        closeEmployeeModal();
       }
     });
 
@@ -642,8 +918,8 @@
       if (event.key !== 'Escape') {
         return;
       }
-      if (!elements.addModal.hidden) {
-        closeAddModal();
+      if (!elements.employeeModal.hidden) {
+        closeEmployeeModal();
       } else if (!elements.deleteModal.hidden) {
         closeDeleteModal();
       }
